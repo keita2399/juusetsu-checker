@@ -104,14 +104,6 @@ export function TopScreen({ onStart }: TopScreenProps) {
 
           {/* Hero */}
           <div style={{ textAlign:'center', marginBottom:40 }}>
-            <div style={{
-              display:'inline-flex', alignItems:'center', gap:6, padding:'5px 14px',
-              background:BRAND.info.bg, color:BRAND.info.fg,
-              borderRadius:999, fontSize:13, fontWeight:700, marginBottom:20,
-            }}>
-              <Icon d={ICONS.sparkle} size={14} stroke={BRAND.info.fg} sw={2}/>
-              Gemini 2.5 Flash による高精度解析
-            </div>
             <h1 style={{
               fontFamily:FONT_DISP, fontSize:40, fontWeight:900, lineHeight:1.2,
               color:BRAND.ink800, margin:'0 0 16px', letterSpacing:'-0.02em',
