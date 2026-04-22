@@ -2,11 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ChatGoogleGenerativeAI } from '@langchain/google-genai';
 import { HumanMessage } from '@langchain/core/messages';
 
-const model = new ChatGoogleGenerativeAI({
-  model: 'gemini-2.5-flash',
-  apiKey: process.env.GEMINI_API_KEY!,
-});
-
 const DETECT_PROMPT = `
 このPDFの書類の種類を判定してください。
 
@@ -26,6 +21,10 @@ const DETECT_PROMPT = `
 `;
 
 export async function POST(req: NextRequest) {
+  const model = new ChatGoogleGenerativeAI({
+    model: 'gemini-2.5-flash',
+    apiKey: process.env.GEMINI_API_KEY!,
+  });
   try {
     const formData = await req.formData();
     const file = formData.get('file') as File;

@@ -2,11 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ChatGoogleGenerativeAI } from '@langchain/google-genai';
 import { HumanMessage } from '@langchain/core/messages';
 
-const model = new ChatGoogleGenerativeAI({
-  model: 'gemini-2.5-flash',
-  apiKey: process.env.GEMINI_API_KEY!,
-});
-
 const JSON_SCHEMA = `
 必ず以下のJSON形式のみを返してください（説明文は不要）：
 
@@ -205,6 +200,10 @@ ${JSON_SCHEMA_TAX}
 };
 
 export async function POST(req: NextRequest) {
+  const model = new ChatGoogleGenerativeAI({
+    model: 'gemini-2.5-flash',
+    apiKey: process.env.GEMINI_API_KEY!,
+  });
   try {
     const formData = await req.formData();
     const file = formData.get('file') as File;
