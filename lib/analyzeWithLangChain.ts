@@ -1,26 +1,18 @@
-import { ChatGoogleGenerativeAI } from '@langchain/google-genai';
-import { HumanMessage } from '@langchain/core/messages';
+import { ai, GEMINI_MODEL } from '@/lib/gemini';
 
 export async function analyzeWithLangChain(base64Pdf: string): Promise<string> {
-  const model = new ChatGoogleGenerativeAI({
-    model: 'gemini-2.5-flash',
-    apiKey: process.env.GEMINI_API_KEY!,
-  });
-
-  const message = new HumanMessage({
-    content: [
+  const response = await ai.models.generateContent({
+    model: GEMINI_MODEL,
+    contents: [
       {
-        type: 'media',
-        mimeType: 'application/pdf',
-        data: base64Pdf,
-      },
-      {
-        type: 'text',
-        text: 'このPDFを解析してください。',
+        role: 'user',
+        parts: [
+          { inlineData: { mimeType: 'application/pdf', data: base64Pdf } },
+          { text: 'このPDFを解析してください。' },
+        ],
       },
     ],
   });
 
-  const response = await model.invoke([message]);
-  return response.content as string;
+  return response.text ?? '';
 }

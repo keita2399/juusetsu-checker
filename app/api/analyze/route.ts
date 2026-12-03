@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ChatGoogleGenerativeAI } from '@langchain/google-genai';
-import { HumanMessage } from '@langchain/core/messages';
+import { ai, GEMINI_MODEL } from '@/lib/gemini';
 
 const JSON_SCHEMA = `
 必ず以下のJSON形式のみを返してください（説明文は不要）：
@@ -200,10 +199,6 @@ ${JSON_SCHEMA_TAX}
 };
 
 export async function POST(req: NextRequest) {
-  const model = new ChatGoogleGenerativeAI({
-    model: 'gemini-2.5-flash',
-    apiKey: process.env.GEMINI_API_KEY!,
-  });
   try {
     const formData = await req.formData();
     const file = formData.get('file') as File;
@@ -218,15 +213,20 @@ export async function POST(req: NextRequest) {
     const bytes = await file.arrayBuffer();
     const base64 = Buffer.from(bytes).toString('base64');
 
-    const message = new HumanMessage({
-      content: [
-        { type: 'media', mimeType: 'application/pdf', data: base64 },
-        { type: 'text', text: prompt },
+    const response = await ai.models.generateContent({
+      model: GEMINI_MODEL,
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            { inlineData: { mimeType: 'application/pdf', data: base64 } },
+            { text: prompt },
+          ],
+        },
       ],
     });
 
-    const response = await model.invoke([message]);
-    const text = (typeof response.content === 'string' ? response.content : '').trim();
+    const text = (response.text ?? '').trim();
 
     const jsonMatch = text.match(/\{[\s\S]*\}/);
     if (!jsonMatch) {
